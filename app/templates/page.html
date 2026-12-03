@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<section id="verification" aria-live="polite">
+  {% include "_verification.html" %}
+</section>
+
+<section>
+  <h2>JOSE header{% if unverified %} <span class="badge s-warn">UNVERIFIED</span>{% endif %}</h2>
+  {% if jose_header_json %}<pre>{{ jose_header_json }}</pre>{% else %}<p class="muted">No decoded header.</p>{% endif %}
+</section>
+
+<section>
+  <h2>Claims{% if unverified %} <span class="badge s-warn">UNVERIFIED</span>{% endif %}</h2>
+  {% if claims_json %}
+  <button type="button" id="copy-claims">Copy claims</button> <span id="copy-status" role="status"></span>
+  <pre id="claims-json">{{ claims_json }}</pre>
+  {% if timestamps %}
+  <table>
+    <thead><tr><th>Claim</th><th>Raw</th><th>UTC</th><th>Relative</th></tr></thead>
+    <tbody>
+    {% for t in timestamps %}
+      <tr><td><code>{{ t.name }}</code></td><td>{{ t.raw }}</td><td>{{ t.utc or "out of range" }}</td><td>{{ t.relative }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% else %}<p class="muted">No decoded claims.</p>{% endif %}
+</section>
+
+<section>
+  <h2>Identity{% if unverified %} <span class="badge s-warn">UNVERIFIED</span>{% endif %}</h2>
+  <table>
+    <tbody>
+    {% for k, v in identity.user %}<tr><th>user.{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}
+    {% for k, v in identity.device %}<tr><th>device.{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}
+    {% for k, v in identity.location %}<tr><th>device.location.{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}
+    {% if identity.principal %}<tr><th>principal</th><td>{{ identity.principal }}</td></tr>{% endif %}
+    {% if identity.user_header %}<tr><th>user header</th><td>{{ identity.user_header }}</td></tr>{% endif %}
+    </tbody>
+  </table>
+  <h3>Groups</h3>
+  <table>
+    <tbody>
+      <tr><th>claim</th><td>{% if groups.claim is not none %}{{ groups.claim | join(", ") }}{% else %}<span class="muted">none</span>{% endif %}</td></tr>
+      <tr><th>header</th><td>{% if groups.header is not none %}{{ groups.header | join(", ") }}{% else %}<span class="muted">none</span>{% endif %}</td></tr>
+      {% if groups.only_in_claim %}<tr><th>only in claim</th><td>{{ groups.only_in_claim | join(", ") }}</td></tr>{% endif %}
+      {% if groups.only_in_header %}<tr><th>only in header</th><td>{{ groups.only_in_header | join(", ") }}</td></tr>{% endif %}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Geo headers</h2>
+  {% if geo %}
+  <table><tbody>{% for k, v in geo %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</tbody></table>
+  {% else %}<p class="muted">None received.</p>{% endif %}
+</section>
+
+<section>
+  <h2>Request headers</h2>
+  <table>
+    <thead><tr><th>Name</th><th>Value</th></tr></thead>
+    <tbody>
+    {% for h in headers %}
+      <tr>
+        <td><code>{{ h.name }}</code></td>
+        <td>{% if h.masked %}<span class="muted">masked ({{ h.length }} bytes)</span>{% else %}<code>{{ h.value }}</code>{% if h.truncated %} <span class="muted">(truncated, {{ h.length }} bytes)</span>{% endif %}{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Request echo</h2>
+  <table>
+    <tbody>
+      <tr><th>method</th><td>{{ echo.method }}</td></tr>
+      <tr><th>path</th><td><code>{{ echo.path }}</code></td></tr>
+      <tr><th>Host</th><td><code>{{ echo.host }}</code></td></tr>
+    </tbody>
+  </table>
+</section>
+{% endblock %}

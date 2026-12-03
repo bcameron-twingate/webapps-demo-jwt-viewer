@@ -1,0 +1,40 @@
+# JWT Viewer. Pull-only: this file never builds the image.
+# Put a TLS-terminating reverse proxy in front of host port 8484 and point the Twingate
+# Gateway at the proxy. Restrict tcp/8484 to the proxy host: anything that reaches the port
+# directly bypasses the gateway and can send spoofed X-Twingate-* headers.
+#
+# Required: TWINGATE_NETWORK (export it, or put it in a .env file next to this file).
+# `docker compose up -d` fails fast with a message if it is unset.
+services:
+  jwt-viewer:
+    # Pin by digest for deploys: ghcr.io/bcameron-twingate/jwt-viewer:0.1.0@sha256:<digest>
+    # A tag alone is mutable. Replace the tag with the release you are deploying.
+    image: ghcr.io/bcameron-twingate/jwt-viewer:0.1.0
+    container_name: jwt-viewer
+    restart: unless-stopped
+    environment:
+      TWINGATE_NETWORK: ${TWINGATE_NETWORK:?set TWINGATE_NETWORK (tenant network name, e.g. acme for acme.twingate.com)}
+      # Optional; defaults shown. Uncomment to override.
+      # GAT_EXPECTED_RESOURCE_ID: ${GAT_EXPECTED_RESOURCE_ID}   # unset -> resource_id skipped + sibling-app warning
+      # VIEWER_MODE: show                          # show | strict
+      # JWT_HEADER: Authorization
+      # USER_HEADER: X-Twingate-User
+      # GROUPS_HEADER: X-Twingate-Groups
+      # GEO_HEADER_PREFIX: X-Twingate-Geo-
+      # PORT: 8080                                 # container port; if changed, update the mapping below
+      # BIND: 0.0.0.0
+      # LOG_LEVEL: info                            # debug | info | warning | error
+    ports:
+      - "8484:8080"
+    networks:
+      - jwt-viewer
+    read_only: true            # the app writes nothing; no tmpfs needed
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  jwt-viewer:
+    name: jwt-viewer
+    driver: bridge

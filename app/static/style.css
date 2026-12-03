@@ -1,0 +1,71 @@
+:root {
+  color-scheme: dark;
+  --bg: #12141a;
+  --panel: #1b1e27;
+  --border: #2c3140;
+  --text: #dfe3ee;
+  --muted: #8a92a6;
+  --ok: #3fb97a;
+  --bad: #e5534b;
+  --warn: #d9a441;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+main { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+h2 { font-size: 1.15rem; margin: 2rem 0 0.5rem; }
+h3 { font-size: 1rem; margin: 1rem 0 0.5rem; }
+section { margin-bottom: 1rem; }
+
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+code { overflow-wrap: anywhere; }
+
+pre {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+table { width: 100%; border-collapse: collapse; background: var(--panel); }
+th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.6rem; border: 1px solid var(--border); }
+thead th { color: var(--muted); font-weight: 600; }
+tbody th { width: 14rem; color: var(--muted); font-weight: 500; }
+
+button {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.35rem 0.8rem;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+
+.toolbar { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.75rem; }
+.muted { color: var(--muted); }
+
+.verdict { font-size: 1.3rem; font-weight: 700; padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 0.75rem; }
+.verdict.ok { background: rgba(63, 185, 122, 0.15); border: 1px solid var(--ok); color: var(--ok); }
+.verdict.bad { background: rgba(229, 83, 75, 0.15); border: 1px solid var(--bad); color: var(--bad); }
+
+.notice { padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); }
+.warn-box { border-color: var(--warn); color: var(--warn); }
+
+.badge { display: inline-block; padding: 0 0.5rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; border: 1px solid var(--border); }
+.s-pass { color: var(--ok); border-color: var(--ok); }
+.s-fail { color: var(--bad); border-color: var(--bad); }
+.s-warn { color: var(--warn); border-color: var(--warn); }
+.s-skip { color: var(--muted); }
+.s-not_run { color: var(--muted); border-style: dashed; }

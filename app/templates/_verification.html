@@ -1,0 +1,42 @@
+<div id="verification-inner" data-jti-hash="{{ jti_hash or '' }}">
+  <div class="toolbar">
+    <button type="button" class="reverify"
+            hx-get="/_fragment/verification"
+            hx-vals='{"prev": "{{ jti_hash or '' }}"}'
+            hx-target="#verification" hx-swap="innerHTML">Re-verify</button>
+    <span id="reverify-status" role="status"></span>
+  </div>
+
+  {% if verified %}
+  <div class="verdict ok">VERIFIED</div>
+  {% else %}
+  <div class="verdict bad">NOT VERIFIED at <code>{{ first_failed }}</code></div>
+  {% endif %}
+
+  {% if resource_id_unset %}
+  <p class="notice warn-box">GAT_EXPECTED_RESOURCE_ID is not set: a token for any sibling app in the tenant would pass.</p>
+  {% endif %}
+  {% if rotated %}
+  <p class="notice">Token rotated since page load. Reload to see the new claims.</p>
+  {% endif %}
+
+  <table class="checks">
+    <thead><tr><th>Check</th><th>Name</th><th>Status</th><th>Detail</th></tr></thead>
+    <tbody>
+    {% for c in checks %}
+      <tr>
+        <td><code>{{ c.id }}</code></td>
+        <td>{{ c.label }}</td>
+        <td><span class="badge s-{{ c.status }}">{{ c.status }}</span></td>
+        <td>{{ c.detail }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  {% if iat_skew_s is not none %}<p class="muted">iat skew (now - iat): {{ iat_skew_s }}s</p>{% endif %}
+  {% if countdown %}
+  <p class="muted"><span data-countdown data-exp="{{ countdown.exp }}" data-server-now="{{ countdown.server_now }}"></span></p>
+  {% endif %}
+  <p class="muted">Checked at {{ checked_at_utc }}</p>
+</div>

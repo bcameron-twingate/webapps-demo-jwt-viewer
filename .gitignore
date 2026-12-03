@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.env
+
+# Internal design notes and assistant config (not published)
+/docs/
+/handoff/
+CLAUDE.md
+.claude/

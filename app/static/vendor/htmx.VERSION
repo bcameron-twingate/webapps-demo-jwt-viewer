@@ -1,0 +1,3 @@
+version=2.0.10
+sha256=71ea67185bfa8c98c39d31717c6fce5d852370fcdfd129db4543774d3145c0de
+source=https://unpkg.com/htmx.org@2.0.10/dist/htmx.min.js (identical to dist/htmx.min.js in npm tarball htmx.org-2.0.10.tgz, sha1 62442b0e2952a885ae2e50a7654b8b20d0981134 matching registry)
