@@ -8,12 +8,25 @@ from typing import Final, Literal
 from pydantic import Field, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# Twingate host -> JWT `iss`. The issuer is not a URL.
+# Twingate base domain -> JWT `iss`. The issuer is not a URL. A regional shard host
+# (`us1.twingate.com`) maps to the issuer of its base domain.
 ISSUERS: Final[dict[str, str]] = {
     "twingate.com": "twingate",
 }
 
 _NETWORK_RE = re.compile(r"^[A-Za-z0-9-]{1,63}$")
+_SHARD_RE = re.compile(r"^[a-z0-9-]{1,63}$")
+
+
+def _base_domain(host: str) -> str | None:
+    """Return the ISSUERS key `host` belongs to: the key itself or `<shard>.<key>`."""
+    for base in ISSUERS:
+        if host == base:
+            return base
+        shard, dot, rest = host.partition(".")
+        if dot and rest == base and _SHARD_RE.fullmatch(shard):
+            return base
+    return None
 
 
 class Settings(BaseSettings):
@@ -44,9 +57,11 @@ class Settings(BaseSettings):
     @field_validator("twingate_host")
     @classmethod
     def _host_is_known(cls, v: str) -> str:
-        """Only hosts with a known issuer mapping are accepted."""
-        if v not in ISSUERS:
-            raise ValueError(f"unknown host; allowed: {', '.join(ISSUERS)}")
+        """Only a known base domain, or one shard label in front of it, is accepted."""
+        v = v.strip().lower()
+        if _base_domain(v) is None:
+            allowed = ", ".join(f"{b} or <shard>.{b}" for b in ISSUERS)
+            raise ValueError(f"unknown host; allowed: {allowed}")
         return v
 
     @field_validator("gat_expected_resource_id")
@@ -64,7 +79,10 @@ class Settings(BaseSettings):
     @property
     def expected_issuer(self) -> str:
         """The `iss` value the gateway uses for the configured host."""
-        return ISSUERS[self.twingate_host]
+        base = _base_domain(self.twingate_host)
+        if base is None:  # unreachable: _host_is_known rejects such hosts
+            raise ValueError("unknown host")
+        return ISSUERS[base]
 
     @property
     def jwks_url(self) -> str:

@@ -18,9 +18,36 @@ def test_issuer_map(host: str, iss: str) -> None:
     assert Settings(twingate_network="n", twingate_host=host).expected_issuer == iss
 
 
-def test_unknown_host_rejected() -> None:
-    with pytest.raises(ValidationError):
-        Settings(twingate_network="n", twingate_host="evil.example")
+@pytest.mark.parametrize(
+    ("host", "jwks_url"),
+    [
+        ("twingate.com", "https://acme.twingate.com/api/v1/jwk/ec"),
+        ("us1.twingate.com", "https://acme.us1.twingate.com/api/v1/jwk/ec"),
+        (" EU1.Twingate.com ", "https://acme.eu1.twingate.com/api/v1/jwk/ec"),
+    ],
+)
+def test_accepted_host_builds_jwks_url_and_twingate_issuer(host: str, jwks_url: str) -> None:
+    s = Settings(twingate_network="acme", twingate_host=host)
+
+    assert s.jwks_url == jwks_url
+    assert s.expected_issuer == "twingate"
+
+
+@pytest.mark.parametrize(
+    "host",
+    [
+        "evil.example",
+        "twingate.com.evil.com",
+        "eviltwingate.com",
+        "a.b.twingate.com",
+        "us1/x.twingate.com",
+        ".twingate.com",
+        "x" * 64 + ".twingate.com",
+    ],
+)
+def test_host_outside_twingate_rejected(host: str) -> None:
+    with pytest.raises(ValidationError, match="unknown host"):
+        Settings(twingate_network="n", twingate_host=host)
 
 
 @pytest.mark.parametrize("network", ["a/b", "a.b", "a@b", "a b", "", "x" * 64])

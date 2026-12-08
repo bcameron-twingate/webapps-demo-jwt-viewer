@@ -18,7 +18,8 @@ exactly what an upstream app receives.
 - The full request headers, with the token and other credentials masked.
 
 The raw token is never logged or displayed. The app is stateless and makes one outbound call:
-it fetches the signing keys from `https://<network>.twingate.com/api/v1/jwk/ec`.
+it fetches the signing keys from `https://<network>.<shard>.twingate.com/api/v1/jwk/ec`
+(`https://<network>.twingate.com/...` for older tenants without a shard).
 
 ## Quickstart
 
@@ -29,7 +30,8 @@ proxy (nginx, Caddy, Traefik or similar) with a certificate the gateway trusts.
 
    ```bash
    curl -O https://raw.githubusercontent.com/bcameron-twingate/webapps-demo-jwt-viewer/main/docker-compose.yml
-   echo "TWINGATE_NETWORK=acme" > .env   # acme for acme.twingate.com
+   # For acme.us1.twingate.com. Older tenants without a shard use TWINGATE_HOST=twingate.com.
+   printf 'TWINGATE_NETWORK=acme\nTWINGATE_HOST=us1.twingate.com\n' > .env
    docker compose up -d
    curl http://localhost:8484/healthz
    ```
@@ -58,7 +60,8 @@ proxy (nginx, Caddy, Traefik or similar) with a certificate the gateway trusts.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `TWINGATE_NETWORK` | required | Network name: the expected `aud` and the key URL host |
+| `TWINGATE_NETWORK` | required | Network name: the expected `aud` and the first label of the key URL host |
+| `TWINGATE_HOST` | `twingate.com` | Tenant URL after the network name, e.g. `us1.twingate.com`. The expected `iss` is `twingate` either way |
 | `GAT_EXPECTED_RESOURCE_ID` | unset | Resource id the token must carry; unset skips the check with a warning |
 | `VIEWER_MODE` | `show` | `strict` returns 401 for any request whose token is not verified |
 | `JWT_HEADER` | `Authorization` | Header that carries the token |

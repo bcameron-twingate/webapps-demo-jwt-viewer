@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "jwt-viewer"
-version = "0.1.0"
+version = "0.1.1"
 description = "Shows what an upstream app receives from the Twingate Gateway: the GAT, per-check verification, masked headers."
 readme = "README.md"
 license = "Apache-2.0"
